@@ -1,0 +1,8 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    { "name": "Oba formuláre", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/run_forms.py", "console": "integratedTerminal" },
+    { "name": "Neodolný (5001)", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/vulnerable_app/app.py", "console": "integratedTerminal" },
+    { "name": "Odolný (5002)", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/secure_app/app.py", "console": "integratedTerminal" }
+  ]
+}
