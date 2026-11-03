@@ -43,3 +43,10 @@ run_forms.py            spustí oba naraz
 | Chyby / logy | V16 | stack trace | generické chyby |
 
 Testovanie: pozri repozitár **asvs-pentester**.
+
+## Windows: príkaz `py`
+Na Windowse býva Python dostupný ako **`py`** (príkaz `python` môže byť presmerovaný
+na Microsoft Store). Ak `python ...` nefunguje, použi `py ...`:
+```
+py run_forms.py
+```
