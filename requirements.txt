@@ -1,0 +1,11 @@
+# Závislosti repozitára asvs-forms
+#
+# Inštalácia (Windows):  py -m pip install -r requirements.txt
+# Inštalácia (Linux/mac): pip install -r requirements.txt
+
+Flask>=3.0,<4.0
+
+# Voliteľné: argon2id je podľa ASVS V11 preferovaná funkcia na hashovanie hesiel.
+# Ak balík nie je nainštalovaný, bezpečná aplikácia automaticky použije scrypt
+# zo štandardnej knižnice (tiež vyhovuje ASVS).
+argon2-cffi>=23.1
