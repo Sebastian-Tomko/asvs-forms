@@ -198,7 +198,9 @@ def register():
                                errors=[], message="", username="", email="")
 
     # [ASVS V2.4.1] rate limiting
-    ip = request.headers.get("X-Forwarded-For", request.remote_addr or "?").split(",")[0].strip()
+    # IP z reálneho spojenia; hlavičke X-Forwarded-For sa neverí (dá sa podvrhnúť).
+    # Za reverznou proxy treba použiť napr. werkzeug ProxyFix s dôveryhodnou proxy.
+    ip = request.remote_addr or "?"
     if rate_limited(ip):
         abort(429)
     # [ASVS V3.5.1] CSRF
