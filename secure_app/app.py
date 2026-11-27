@@ -54,10 +54,14 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 # [ASVS V3.3] bezpečné atribúty session cookie
 app.config.update(
-    SESSION_COOKIE_HTTPONLY=True,
-    SESSION_COOKIE_SAMESITE="Lax",
-    SESSION_COOKIE_SECURE=False,   # lokálne cez HTTP; v produkcii True (HTTPS)
+    SESSION_COOKIE_HTTPONLY=True,     # 3.3.4
+    SESSION_COOKIE_SAMESITE="Lax",    # 3.3.2
 )
+# [ASVS V3.3.1] pri behu cez HTTPS (ASVS_HTTPS=1): atribút Secure a prefix __Host-.
+# Lokálne cez HTTP ich nastaviť nemožno — prehliadač by takú cookie neprijal.
+if os.environ.get("ASVS_HTTPS") == "1":
+    app.config.update(SESSION_COOKIE_SECURE=True, SESSION_COOKIE_NAME="__Host-session",
+                      SESSION_COOKIE_PATH="/", SESSION_COOKIE_DOMAIN=None)
 
 # ----------------------- [ASVS V11.4.2] hashovanie hesiel -----------------
 try:
@@ -73,17 +77,26 @@ except ImportError:
 
     def hash_password(p):
         salt = os.urandom(16)
-        dk = hashlib.scrypt(p.encode(), salt=salt, n=2 ** 14, r=8, p=1, dklen=32)
+        # parametre podľa OWASP Password Storage Cheat Sheet: N=2^17, r=8, p=1
+        dk = hashlib.scrypt(p.encode(), salt=salt, n=2 ** 17, r=8, p=1, dklen=32,
+                            maxmem=256 * 1024 * 1024)
         return "scrypt${}${}".format(base64.b64encode(salt).decode(),
                                      base64.b64encode(dk).decode())
 
 # ----------------------- [ASVS V6.2.4] bežné heslá ------------------------
-COMMON_PASSWORDS = {
-    "123456", "123456789", "password", "qwerty", "111111", "12345678", "abc123",
-    "password1", "1234567890", "iloveyou", "admin", "welcome", "letmein",
-    "qwerty123", "heslo123", "slovensko", "password123", "qwertyuiop",
-    "aaaaaaaaaaaa", "000000000000",
-}
+# common_passwords.txt: 3 000 najčastejších hesiel s dĺžkou aspoň 12 znakov
+# (zodpovedajú politike hesiel tohto formulára), zo zoznamu Pwdb_top-10000000
+# projektu SecLists (licencia MIT, https://github.com/danielmiessler/SecLists).
+def _load_common_passwords():
+    path = os.path.join(APP_DIR, "common_passwords.txt")
+    try:
+        with open(path, encoding="utf-8") as f:
+            return {line.rstrip("\r\n").lower() for line in f if line.strip()}
+    except OSError:
+        return set()
+
+
+COMMON_PASSWORDS = _load_common_passwords()
 USERNAME_RE = re.compile(r"^[A-Za-z0-9._-]{3,32}$")
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 

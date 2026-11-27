@@ -38,6 +38,7 @@ vulnerable_app/app.py            NEODOLNÝ formulár (Flask)
 vulnerable_app/templates/        šablóna (XSS cez |safe)
 secure_app/app.py                ODOLNÝ formulár (Flask)
 secure_app/templates/            šablóna (Jinja2 autoescape)
+secure_app/common_passwords.txt  3 000 bežných hesiel (ASVS 6.2.4)
 run_forms.py                     spustí oba naraz
 ```
 
@@ -48,16 +49,28 @@ run_forms.py                     spustí oba naraz
 | XSS | V1.2.1 | `|safe` (bez escapu) | Jinja2 autoescape |
 | Validácia vstupov | V2.2.1 | žiadna | dĺžka/formát/regex |
 | CSRF + hlavičky | V3.5.1 / V3.4 | chýba | token + CSP/nosniff/... |
-| Politika hesiel | V6.2.1, V6.2.4 | akceptuje slabé | min. 12 + blocklist |
+| Politika hesiel | V6.2.1, V6.2.4, V6.2.9 | akceptuje slabé | min. 12 znakov, max. 128, 3 000 bežných hesiel |
 | User enumeration | V6.3.8 | prezrádza účet | jednotná odpoveď |
 | Rate limiting | V2.4.1 | žiadne | limit podľa IP |
-| Session / cookies | V3.3 | bez atribútov | HttpOnly + SameSite |
-| Kryptografia hesiel | V11.4.2 | otvorený text | argon2id / scrypt |
+| Session / cookies | V3.3 | bez atribútov | HttpOnly + SameSite; pri HTTPS aj Secure a prefix `__Host-` |
+| Kryptografia hesiel | V11.4.2 | otvorený text | argon2id / scrypt (N=2^17, r=8, p=1) |
 | Chyby / logy | V16.5.1 | debug=True (stack trace) | generické chyby |
 
 Čísla požiadaviek zodpovedajú oficiálnemu vydaniu OWASP ASVS 5.0.0 (máj 2025).
 
 Testovanie: pozri repozitár **asvs-pentester**.
+
+## Produkčný režim (HTTPS)
+Lokálne cez HTTP nemôže session cookie mať atribút `Secure` ani prefix `__Host-`
+(prehliadač by ju neprijal). Pri nasadení za HTTPS nastav premennú prostredia
+`ASVS_HTTPS=1` — odolný formulár potom použije cookie `__Host-session` s atribútom
+`Secure` (ASVS 3.3.1).
+
+## Zdroje tretích strán
+`secure_app/common_passwords.txt` obsahuje 3 000 najčastejších hesiel s dĺžkou aspoň
+12 znakov (ASVS 6.2.4), vybraných zo zoznamu `Pwdb_top-10000000.txt` projektu
+[SecLists](https://github.com/danielmiessler/SecLists) — MIT License,
+Copyright (c) 2018 Daniel Miessler.
 
 ## Windows: príkaz `py`
 Na Windowse býva Python dostupný ako **`py`** (príkaz `python` môže byť presmerovaný
