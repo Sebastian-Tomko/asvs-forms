@@ -18,9 +18,9 @@
   <div class="banner">🛡️ ODOLNÝ formulár — podľa OWASP ASVS 5.0.0</div>
   <h1>Registrácia</h1>
   <form method="POST" action="/register">
-    {# [ASVS V3] CSRF token #}
+    {# [ASVS V3.5.1] CSRF token #}
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    {# [ASVS V1.1] Jinja2 automaticky escapuje {{ }} → ochrana proti XSS #}
+    {# [ASVS V1.2.1] Jinja2 automaticky escapuje {{ }} → ochrana proti XSS #}
     <label>Používateľské meno
       <input name="username" value="{{ username }}" maxlength="32" autocomplete="username" required></label>
     <label>E-mail

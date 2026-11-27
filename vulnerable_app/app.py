@@ -7,9 +7,10 @@ Táto aplikácia je ÚMYSELNE nezabezpečená. Slúži VÝHRADNE na vzdelávanie
 testovanie v LOKÁLNOM prostredí (127.0.0.1). Nenasadzujte ju na server.
 
 Zraniteľnosti (porušenia OWASP ASVS 5.0.0):
-  V1.2 SQLi · V1.1 XSS · V2 bez validácie · V3 bez CSRF · V6.2 bez politiky hesiel
-  V6 user enumeration · V6.3 bez rate-limitingu · V11 plaintext heslá
-  V13 bez bezpečnostných hlavičiek · V16 debug=True (stack trace v prehliadači)
+  V1.2.4 SQLi · V1.2.1 XSS · V2.2.1 bez validácie · V3.5.1 bez CSRF
+  V6.2.1/6.2.4 bez politiky hesiel · V6.3.8 user enumeration · V2.4.1 bez rate-limitingu
+  V11.4.2 plaintext heslá · V3.3 cookies bez atribútov · V3.4 bez bezpečnostných hlavičiek
+  V16.5.1 debug=True (stack trace v prehliadači)
 """
 import os
 import sqlite3
@@ -41,7 +42,7 @@ def _resolve_db(preferred):
 DB_PATH = _resolve_db(os.path.join(APP_DIR, "vulnerable.db"))
 
 app = Flask(__name__)
-# [ASVS V11] ZRANITEĽNOSŤ: hardkódovaný, slabý a verejný "secret"
+# [ASVS V13.3] ZRANITEĽNOSŤ: hardkódovaný, slabý a verejný "secret"
 app.secret_key = "supersecret123"
 
 
@@ -65,29 +66,29 @@ def register():
     password = request.form.get("password", "")
 
     conn = sqlite3.connect(DB_PATH)
-    # [ASVS V1.2] SQL Injection — vstup vložený priamo do dotazu.
+    # [ASVS V1.2.4] SQL Injection — vstup vložený priamo do dotazu.
     # username = x' OR '1'='1  zmení logiku; username = x'  vyvolá chybu (debug=True ju ukáže).
     check = "SELECT id FROM users WHERE username = '%s'" % username
     existing = conn.execute(check).fetchall()
 
-    # [ASVS V6] User enumeration + [V1.1] XSS: meno sa vráti ako |safe (bez escapovania)
+    # [ASVS V6.3.8] User enumeration + [V1.2.1] XSS: meno sa vráti ako |safe (bez escapovania)
     if existing:
         conn.close()
         msg = "Používateľ <b>%s</b> už existuje. Skúste iné meno." % username
         return render_template("register.html", message=msg)
 
-    # [ASVS V6.2] žiadna politika hesla · [V11] heslo v otvorenom texte
+    # [ASVS V6.2.1, V6.2.4] žiadna politika hesla · [V11.4.2] heslo v otvorenom texte
     conn.execute("INSERT INTO users (username, email, password) VALUES ('%s','%s','%s')"
                  % (username, email, password))
     conn.commit()
     conn.close()
 
-    # [ASVS V1.1] Reflected XSS — meno vrátené neescapované
+    # [ASVS V1.2.1] Reflected XSS — meno vrátené neescapované
     msg = "✅ Registrácia úspešná. Vitaj, %s!" % username
     resp = make_response(render_template("register.html", message=msg))
-    # [ASVS V7/V3] cookie bez HttpOnly/SameSite/Secure
+    # [ASVS V3.3] cookie bez HttpOnly/SameSite/Secure
     resp.set_cookie("reg_user", username)
-    # [ASVS V13] žiadne bezpečnostné hlavičky sa nepridávajú
+    # [ASVS V3.4] žiadne bezpečnostné hlavičky sa nepridávajú
     return resp
 
 
@@ -95,5 +96,5 @@ if __name__ == "__main__":
     init_db()
     print("NEODOLNY (Flask) formular bezi na http://127.0.0.1:%d  (len lokalne!)" % PORT)
     print("DB: %s" % DB_PATH)
-    # [ASVS V13/V16] ZRANITEĽNOSŤ: debug=True → stack trace a debugger v prehliadači
+    # [ASVS V16.5.1, V13.4.6] ZRANITEĽNOSŤ: debug=True → stack trace a debugger v prehliadači
     app.run(host="127.0.0.1", port=PORT, debug=True, use_reloader=False)

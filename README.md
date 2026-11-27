@@ -44,16 +44,18 @@ run_forms.py                     spustí oba naraz
 ## Uplatnené / porušené kontroly ASVS 5.0.0
 | Oblasť | ASVS | Neodolný | Odolný |
 |---|---|---|---|
-| Injection (SQLi) | V1.2 | reťazcové SQL | parametrizované dotazy |
-| XSS | V1.1 | `|safe` (bez escapu) | Jinja2 autoescape |
-| Validácia vstupov | V2 | žiadna | dĺžka/formát/regex |
-| CSRF + hlavičky | V3 / V13 | chýba | token + CSP/nosniff/... |
-| Politika hesiel | V6.2 | akceptuje slabé | min. 12 + blocklist |
-| User enumeration | V6 | prezrádza účet | jednotná odpoveď |
-| Rate limiting | V6.3 | žiadne | limit podľa IP |
-| Session / cookies | V7 | bez atribútov | HttpOnly + SameSite |
-| Kryptografia hesiel | V11 | otvorený text | argon2id / scrypt |
-| Chyby / logy | V16 | debug=True (stack trace) | generické chyby |
+| Injection (SQLi) | V1.2.4 | reťazcové SQL | parametrizované dotazy |
+| XSS | V1.2.1 | `|safe` (bez escapu) | Jinja2 autoescape |
+| Validácia vstupov | V2.2.1 | žiadna | dĺžka/formát/regex |
+| CSRF + hlavičky | V3.5.1 / V3.4 | chýba | token + CSP/nosniff/... |
+| Politika hesiel | V6.2.1, V6.2.4 | akceptuje slabé | min. 12 + blocklist |
+| User enumeration | V6.3.8 | prezrádza účet | jednotná odpoveď |
+| Rate limiting | V2.4.1 | žiadne | limit podľa IP |
+| Session / cookies | V3.3 | bez atribútov | HttpOnly + SameSite |
+| Kryptografia hesiel | V11.4.2 | otvorený text | argon2id / scrypt |
+| Chyby / logy | V16.5.1 | debug=True (stack trace) | generické chyby |
+
+Čísla požiadaviek zodpovedajú oficiálnemu vydaniu OWASP ASVS 5.0.0 (máj 2025).
 
 Testovanie: pozri repozitár **asvs-pentester**.
 

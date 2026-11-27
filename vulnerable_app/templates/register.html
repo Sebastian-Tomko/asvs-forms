@@ -22,7 +22,7 @@
     <label>Heslo<input name="password" type="password" autocomplete="off"></label>
     <button type="submit">Zaregistrovať sa</button>
   </form>
-  {# [ASVS V1.1] ZRANITEĽNOSŤ: |safe vypne auto-escapovanie → Reflected XSS #}
+  {# [ASVS V1.2.1] ZRANITEĽNOSŤ: |safe vypne auto-escapovanie → Reflected XSS #}
   {% if message %}<div class="msg">{{ message|safe }}</div>{% endif %}
 </body>
 </html>

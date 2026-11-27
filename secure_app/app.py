@@ -3,10 +3,11 @@ ODOLNÝ registračný formulár — Flask aplikácia podľa OWASP ASVS 5.0.0.
 =====================================================================
 
 Rovnaký formulár ako vulnerable_app, ale s uplatnenými kontrolami ASVS 5.0.0:
-  V1.2 parametrizované dotazy · V1.1 autoescape (Jinja2) · V2 validácia vstupov
-  V3 CSRF token + bezpečnostné hlavičky · V6.2 politika hesiel · V6 bez enumerácie
-  V6.3 rate limiting · V11 hashovanie (argon2id/scrypt) · V7 bezpečné cookies
-  V13 konfigurácia · V16 generické chyby (debug vypnutý)
+  V1.2.4 parametrizované dotazy · V1.2.1 autoescape (Jinja2) · V2.2.1 validácia vstupov
+  V3.5.1 CSRF token · V3.4 bezpečnostné hlavičky · V3.3 bezpečné cookies
+  V6.2.1/6.2.4/6.2.6 politika hesiel · V6.3.8 bez enumerácie · V2.4.1 rate limiting
+  V11.4.2 hashovanie (argon2id/scrypt) · V13.4.6 bez verzie servera
+  V16.5.1 generické chyby (debug vypnutý)
 """
 import os
 import re
@@ -22,7 +23,7 @@ from collections import defaultdict
 from flask import Flask, request, session, render_template, abort
 from werkzeug.serving import WSGIRequestHandler
 
-# [ASVS V13] neprezrádzať verziu servera v hlavičke Server (vývojový server ju
+# [ASVS V13.4.6] neprezrádzať verziu servera v hlavičke Server (vývojový server ju
 # inak posiela ako "Werkzeug/x Python/y"). Nastavíme generickú hodnotu.
 WSGIRequestHandler.server_version = "server"
 WSGIRequestHandler.sys_version = ""
@@ -49,16 +50,16 @@ DB_PATH = _resolve_db(os.path.join(APP_DIR, "secure.db"))
 PORT = 5002
 
 app = Flask(__name__)
-# [ASVS V11] náhodný tajný kľúč (nie hardkódovaný); v produkcii z prostredia
+# [ASVS V13.3] náhodný tajný kľúč (nie hardkódovaný); v produkcii z prostredia
 app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
-# [ASVS V7] bezpečné atribúty session cookie
+# [ASVS V3.3] bezpečné atribúty session cookie
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_SECURE=False,   # lokálne cez HTTP; v produkcii True (HTTPS)
 )
 
-# ----------------------- [ASVS V11] hashovanie hesiel ---------------------
+# ----------------------- [ASVS V11.4.2] hashovanie hesiel -----------------
 try:
     from argon2 import PasswordHasher
     from argon2.exceptions import VerifyMismatchError
@@ -76,7 +77,7 @@ except ImportError:
         return "scrypt${}${}".format(base64.b64encode(salt).decode(),
                                      base64.b64encode(dk).decode())
 
-# ----------------------- [ASVS V6.2.5] bežné heslá ------------------------
+# ----------------------- [ASVS V6.2.4] bežné heslá ------------------------
 COMMON_PASSWORDS = {
     "123456", "123456789", "password", "qwerty", "111111", "12345678", "abc123",
     "password1", "1234567890", "iloveyou", "admin", "welcome", "letmein",
@@ -86,7 +87,7 @@ COMMON_PASSWORDS = {
 USERNAME_RE = re.compile(r"^[A-Za-z0-9._-]{3,32}$")
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
-# ----------------------- [ASVS V6.3] rate limiter -------------------------
+# ----------------------- [ASVS V2.4.1] rate limiter -----------------------
 RL_WINDOW, RL_MAX = 60, 15
 _rl_hits = defaultdict(list)
 
@@ -108,7 +109,7 @@ def init_db():
     conn.close()
 
 
-# ----------------------- [ASVS V3] CSRF -----------------------------------
+# ----------------------- [ASVS V3.5.1] CSRF -------------------------------
 def get_csrf():
     t = session.get("csrf_token")
     if not t:
@@ -122,7 +123,7 @@ def csrf_ok():
                                session.get("csrf_token", ""))
 
 
-# ----------------------- [ASVS V13] bezpečnostné hlavičky -----------------
+# ----------------------- [ASVS V3.4] bezpečnostné hlavičky ----------------
 @app.after_request
 def security_headers(resp):
     resp.headers["Content-Security-Policy"] = (
@@ -138,7 +139,7 @@ def security_headers(resp):
     return resp
 
 
-# ----------------------- [ASVS V16] generické chyby -----------------------
+# ----------------------- [ASVS V16.5.1] generické chyby -------------------
 def _page(code, msg):
     return render_template("register.html", csrf_token=get_csrf(),
                            errors=[msg], message="", username="", email=""), code
@@ -168,7 +169,7 @@ def e500(e):
     return _page(500, "Nastala chyba. Skúste to neskôr.")
 
 
-# ----------------------- [ASVS V2] validácia ------------------------------
+# ----------------------- [ASVS V2.2.1] validácia --------------------------
 def validate(username, email, password):
     errors = []
     if not USERNAME_RE.match(username):
@@ -196,11 +197,11 @@ def register():
         return render_template("register.html", csrf_token=get_csrf(),
                                errors=[], message="", username="", email="")
 
-    # [ASVS V6.3] rate limiting
+    # [ASVS V2.4.1] rate limiting
     ip = request.headers.get("X-Forwarded-For", request.remote_addr or "?").split(",")[0].strip()
     if rate_limited(ip):
         abort(429)
-    # [ASVS V3] CSRF
+    # [ASVS V3.5.1] CSRF
     if not csrf_ok():
         abort(403)
 
@@ -208,26 +209,26 @@ def register():
     email = request.form.get("email", "").strip()
     password = request.form.get("password", "")
 
-    # [ASVS V2] validácia (meno/e-mail sa pri chybe vracajú — Jinja ich escapuje)
+    # [ASVS V2.2.1] validácia (meno/e-mail sa pri chybe vracajú — Jinja ich escapuje)
     errors = validate(username, email, password)
     if errors:
         return render_template("register.html", csrf_token=get_csrf(),
                                errors=errors, message="",
                                username=username, email=email), 400
 
-    # [ASVS V1.2] parametrizovaný dotaz
+    # [ASVS V1.2.4] parametrizovaný dotaz
     conn = sqlite3.connect(DB_PATH)
     try:
         exists = conn.execute("SELECT 1 FROM users WHERE username = ? OR email = ?",
                               (username, email)).fetchone() is not None
         if exists:
-            # [ASVS V6] anti-enumeration: rovnako drahá operácia + jednotná odpoveď
+            # [ASVS V6.3.8] anti-enumeration: rovnako drahá operácia + jednotná odpoveď
             hash_password("dummy-to-equalize-timing")
         else:
             conn.execute("INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)",
-                         (username, email, hash_password(password)))   # [V11]
+                         (username, email, hash_password(password)))   # [V11.4.2]
             conn.commit()
-            app.logger.info("Nová registrácia: username=%s", username)  # [V16] bez hesla
+            app.logger.info("Nová registrácia: username=%s", username)  # [V16.2] bez hesla
     finally:
         conn.close()
 
@@ -240,5 +241,5 @@ if __name__ == "__main__":
     init_db()
     print("ODOLNY (Flask) formular bezi na http://127.0.0.1:%d  (hashovanie: %s)" % (PORT, HASH_ALGO))
     print("DB: %s" % DB_PATH)
-    # [ASVS V13/V16] debug VYPNUTÝ
+    # [ASVS V16.5.1] debug VYPNUTÝ
     app.run(host="127.0.0.1", port=PORT, debug=False)
