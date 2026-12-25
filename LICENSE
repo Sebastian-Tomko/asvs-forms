@@ -21,6 +21,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ---
-UPOZORNENIE: Priečinok vulnerable_app obsahuje ZÁMERNE zraniteľný kód
-určený výhradne na vzdelávacie účely. Nespúšťajte ho na verejnom serveri
-ani v produkcii. Autor nenesie zodpovednosť za zneužitie.
+NOTICE: The vulnerable_app folder contains INTENTIONALLY vulnerable code
+intended solely for educational purposes. Do not run it on a public server
+or in production. The author accepts no liability for misuse.
