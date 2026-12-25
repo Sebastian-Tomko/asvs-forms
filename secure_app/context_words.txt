@@ -1,0 +1,8 @@
+# [ASVS 6.2.11] Documented list of context-specific words
+# A password that contains any of these words (case-insensitive) is rejected by the
+# form. At every registration the user's username and the part of the email before
+# the @ sign are added to the list. Lines starting with # are comments.
+asvs
+secureform
+register
+signup
