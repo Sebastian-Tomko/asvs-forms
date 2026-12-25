@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="sk">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Neodolný formulár</title>
+  <title>Vulnerable form</title>
   <style>
     body { font-family: system-ui, sans-serif; max-width: 460px; margin: 40px auto; padding: 0 16px; }
     .banner { background:#ffe0e0; border:1px solid #c00; padding:10px; border-radius:6px; }
@@ -14,15 +14,17 @@
   </style>
 </head>
 <body>
-  <div class="banner">⚠️ NEODOLNÝ formulár — zámerne zraniteľný (len lokálne!)</div>
-  <h1>Registrácia</h1>
+  <div class="banner">⚠️ VULNERABLE form — intentionally insecure (local use only!)</div>
+  <h1>Sign up</h1>
   <form method="POST" action="/register">
-    <label>Používateľské meno<input name="username" autocomplete="off"></label>
-    <label>E-mail<input name="email" autocomplete="off"></label>
-    <label>Heslo<input name="password" type="password" autocomplete="off"></label>
-    <button type="submit">Zaregistrovať sa</button>
+    <label>Username<input name="username" autocomplete="off"></label>
+    <label>Email<input name="email" autocomplete="off"></label>
+    {# [ASVS V6.2.7] VULNERABILITY: blocks paste and password managers #}
+    <label>Password (6–16 characters, at least 1 digit)<input name="password" type="password" maxlength="16"
+           autocomplete="off" onpaste="return false" ondrop="return false"></label>
+    <button type="submit">Sign up</button>
   </form>
-  {# [ASVS V1.2.1] ZRANITEĽNOSŤ: |safe vypne auto-escapovanie → Reflected XSS #}
+  {# [ASVS V1.2.1] VULNERABILITY: |safe disables auto-escaping → reflected XSS #}
   {% if message %}<div class="msg">{{ message|safe }}</div>{% endif %}
 </body>
 </html>
